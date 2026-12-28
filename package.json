@@ -1,0 +1,10 @@
+{
+  "name": "afroguide",
+  "version": "0.1.0",
+  "private": true,
+  "description": "AFROGUIDE — L'Afrique simplifie vos démarches.",
+  "scripts": {
+    "android:sync": "node scripts/sync-android.mjs",
+    "check": "node --check app.js && node --check sw.js && node --check scripts/sync-android.mjs"
+  }
+}

@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#123b32">
+    <meta name="description" content="AFROGUIDE vous aide à comprendre et préparer vos démarches administratives en Afrique de l'Ouest.">
+    <title>AFROGUIDE — L'Afrique simplifie vos démarches.</title>
+    <link rel="icon" href="data:,">
+    <link rel="manifest" href="./manifest.webmanifest">
+    <link rel="stylesheet" href="./styles.css">
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Aller au contenu</a>
+    <header class="site-header">
+      <div class="header-inner">
+        <a class="brand" href="#home" aria-label="AFROGUIDE, accueil">
+          <span class="brand-name">AFROGUIDE<span class="brand-dot">.</span></span>
+          <span class="brand-tagline" data-i18n="slogan">L'Afrique simplifie vos démarches.</span>
+        </a>
+        <button class="menu-toggle icon-button" type="button" aria-expanded="false" aria-controls="primary-nav" aria-label="Ouvrir le menu">
+          <span class="menu-glyph" aria-hidden="true">☰</span>
+        </button>
+        <nav class="primary-nav" id="primary-nav" aria-label="Navigation principale">
+          <a href="#home" data-i18n="nav.home">Accueil</a>
+          <a href="#countries" data-i18n="nav.countries">Pays</a>
+          <a href="#procedures" data-i18n="nav.procedures">Démarches</a>
+          <a href="#categories" data-i18n="nav.categories">Catégories</a>
+          <a href="#news" data-i18n="nav.news">Actualités</a>
+          <a href="#assistant" data-i18n="nav.assistant">Assistant</a>
+          <a href="#about" data-i18n="nav.about">À propos</a>
+          <a href="#contact" data-i18n="nav.contact">Contact</a>
+        </nav>
+        <button class="theme-toggle icon-button" type="button" aria-label="Activer le mode sombre" title="Changer de thème">
+          <span aria-hidden="true">◐</span>
+        </button>
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="hero" id="home">
+        <div class="hero-inner page-width">
+          <div class="hero-copy">
+            <p class="eyebrow"><span class="eyebrow-dot"></span> Le guide des démarches en Afrique de l'Ouest</p>
+            <h1>Vos démarches,<br><span>en toute clarté.</span></h1>
+            <p class="hero-lede">Les bonnes informations, les étapes essentielles et les sources officielles — réunies au même endroit pour vous aider à avancer sereinement.</p>
+            <form class="search-form" role="search" id="search-form">
+              <label class="sr-only" for="site-search">Rechercher une démarche ou un document</label>
+              <span class="search-icon" aria-hidden="true">⌕</span>
+              <input id="site-search" type="search" placeholder="Ex. passeport, acte de naissance…" autocomplete="off">
+              <button type="submit">Rechercher <span aria-hidden="true">→</span></button>
+            </form>
+            <div class="hero-meta"><span class="shield-icon" aria-hidden="true">✓</span> Des informations claires, à vérifier auprès des sources officielles</div>
+          </div>
+          <div class="hero-art" aria-hidden="true">
+            <div class="sun-disc"></div>
+            <div class="hero-card card-back"></div>
+            <div class="hero-card card-main">
+              <div class="card-topline"><span class="mini-mark">A</span><span>VOTRE PARCOURS</span><span class="card-check">✓</span></div>
+              <div class="card-title">Une démarche<br>à la fois.</div>
+              <div class="progress-label"><span>Étapes préparées</span><strong>03 / 05</strong></div>
+              <div class="progress-track"><span></span></div>
+              <div class="step done"><span>✓</span><div><b>Comprendre</b><small>Les étapes clés</small></div></div>
+              <div class="step done"><span>✓</span><div><b>Préparer</b><small>Les pièces utiles</small></div></div>
+              <div class="step current"><span>3</span><div><b>Vérifier</b><small>La source officielle</small></div></div>
+            </div>
+            <div class="floating-note"><span class="note-icon">◎</span><span><b>5 pays</b><small>pour commencer</small></span></div>
+            <div class="hero-sparkle sparkle-one">✳</div>
+            <div class="hero-sparkle sparkle-two">✳</div>
+          </div>
+        </div>
+        <div class="hero-bottom">
+          <div class="page-width hero-bottom-inner">
+            <span>Un service pensé pour vous</span><span class="bottom-divider"></span>
+            <span><b>01</b> Simple à comprendre</span><span><b>02</b> Adapté à votre pays</span><span><b>03</b> Ancré dans les sources</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="section countries-section" id="countries">
+        <div class="page-width">
+          <div class="section-heading">
+            <div><p class="eyebrow">Commencer ici</p><h2>Choisissez votre pays</h2></div>
+            <a class="text-link" href="#procedures">Voir les démarches <span>→</span></a>
+          </div>
+          <div class="country-grid" id="country-grid" aria-label="Pays disponibles"></div>
+          <p class="country-hint">D'autres pays rejoindront bientôt AFROGUIDE.</p>
+        </div>
+      </section>
+
+      <section class="section categories-section" id="categories">
+        <div class="page-width">
+          <div class="section-heading">
+            <div><p class="eyebrow">Explorer par besoin</p><h2>Que souhaitez-vous faire ?</h2></div>
+            <span class="section-aside">Trouvez le bon point de départ.</span>
+          </div>
+          <div class="category-grid" id="category-grid"></div>
+        </div>
+      </section>
+
+      <section class="section procedures-section" id="procedures">
+        <div class="page-width">
+          <div class="section-heading">
+            <div><p class="eyebrow">Des repères pour avancer</p><h2>Démarches à découvrir</h2></div>
+            <label class="country-filter-label" for="procedure-country">Pays <select id="procedure-country"></select></label>
+          </div>
+          <div class="procedure-grid" id="procedure-grid"></div>
+          <div class="verification-note"><span aria-hidden="true">ⓘ</span><p><strong>La fiabilité avant tout.</strong> Les frais, pièces demandées et délais varient selon le pays et peuvent changer. Chaque fiche sera publiée avec ses références officielles après vérification.</p></div>
+        </div>
+      </section>
+
+      <section class="update-band" id="news">
+        <div class="page-width update-inner">
+          <div class="update-icon" aria-hidden="true">↗</div>
+          <div><p class="eyebrow">Notre engagement</p><h2>Des informations utiles.<br>Et des sources toujours visibles.</h2><p>AFROGUIDE est conçu pour vous orienter, sans remplacer les informations communiquées par les administrations.</p></div>
+          <a class="button button-light" href="#about">Comment ça marche <span>→</span></a>
+        </div>
+      </section>
+
+      <section class="section assistant-section" id="assistant">
+        <div class="page-width assistant-layout">
+          <div class="assistant-copy">
+            <p class="eyebrow">Un premier pas, simplement</p>
+            <h2>Vous ne savez pas<br>par où commencer ?</h2>
+            <p>Choisissez un pays et un sujet. AFROGUIDE vous aide à repérer les informations à réunir et les points à vérifier avant de contacter l'administration concernée.</p>
+            <a class="button button-primary" href="#procedures">Explorer les démarches <span>→</span></a>
+          </div>
+          <div class="assistant-preview">
+            <div class="assistant-preview-header"><span class="assistant-avatar">A</span><div><b>Assistant AFROGUIDE</b><small>Orientation générale</small></div><span class="online-dot"></span></div>
+            <div class="chat-bubble">Bonjour ! Pour vous orienter, choisissez d'abord le pays concerné.</div>
+            <div class="chat-pills"><span>Côte d'Ivoire</span><span>Sénégal</span><span>Autre pays</span></div>
+            <div class="chat-disclaimer">Cet assistant ne remplace pas un service public. Vérifiez toujours les informations auprès de la source officielle.</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section faq-section" id="faq">
+        <div class="page-width faq-layout">
+          <div><p class="eyebrow">Questions fréquentes</p><h2>Bon à savoir</h2><p class="faq-intro">Quelques réponses pour utiliser AFROGUIDE en confiance.</p></div>
+          <div class="faq-list">
+            <details><summary>AFROGUIDE est-il un site officiel ?</summary><p>Non. AFROGUIDE est un guide indépendant. Les démarches doivent être confirmées auprès des organismes publics compétents.</p></details>
+            <details><summary>Les frais et délais affichés sont-ils garantis ?</summary><p>Non. Ils peuvent changer et varier selon la situation. Consultez la source officielle indiquée sur chaque fiche avant toute démarche ou paiement.</p></details>
+            <details><summary>Comment sont sélectionnées les informations ?</summary><p>Les fiches ont vocation à s'appuyer sur des sources officielles, datées et propres à chaque pays. Une fiche n'est publiée comme vérifiée qu'après contrôle de ses références.</p></details>
+            <details><summary>Puis-je utiliser AFROGUIDE sans connexion ?</summary><p>Les pages déjà visitées peuvent être disponibles hors connexion après installation de l'application web. Les mises à jour nécessitent une connexion Internet.</p></details>
+          </div>
+        </div>
+      </section>
+
+      <section class="about-strip" id="about">
+        <div class="page-width about-inner"><span class="about-symbol" aria-hidden="true">✳</span><p><strong>AFROGUIDE simplifie l'accès à l'information administrative.</strong><br>Une plateforme indépendante, conçue pour être utile, accessible et respectueuse des réalités de chaque pays.</p><a href="#contact">En savoir plus <span>→</span></a></div>
+      </section>
+    </main>
+
+    <footer class="site-footer" id="contact">
+      <div class="page-width footer-main">
+        <div class="footer-brand"><a class="brand brand-footer" href="#home"><span class="brand-name">AFROGUIDE<span class="brand-dot">.</span></span><span class="brand-tagline">L'Afrique simplifie vos démarches.</span></a><p>Comprendre. Préparer. Avancer.</p></div>
+        <div class="footer-column"><b>Explorer</b><a href="#countries">Nos pays</a><a href="#procedures">Démarches</a><a href="#categories">Catégories</a></div>
+        <div class="footer-column"><b>AFROGUIDE</b><a href="#about">À propos</a><a href="#news">Actualités</a><a href="#assistant">Assistant</a></div>
+        <div class="footer-column"><b>Contact & confiance</b><span>Coordonnées à venir</span><a href="#faq">Questions fréquentes</a><span>Sources officielles citées sur les fiches</span></div>
+      </div>
+      <div class="page-width footer-bottom"><span>© <span id="current-year"></span> AFROGUIDE. Tous droits réservés.</span><span>Un guide indépendant — les autorités compétentes restent les sources de référence.</span></div>
+    </footer>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script src="./app.js" defer></script>
+  </body>
+</html>
