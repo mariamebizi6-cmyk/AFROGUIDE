@@ -82,13 +82,18 @@ function renderProcedures(query = "") {
   );
   procedureGrid.innerHTML = visibleProcedures.length
     ? visibleProcedures.map((procedure) => `
-      <article class="procedure-card">
+      <article class="procedure-card" data-procedure-title="${procedure.title}">
+        <button class="procedure-open" type="button" data-procedure-title="${procedure.title}" aria-label="Ouvrir le guide ${procedure.title}" onclick="openProcedureDetail(this)">
         <span class="procedure-icon" aria-hidden="true">${procedure.icon}</span>
         <p class="procedure-category">${procedure.category}</p>
         <h3>${procedure.title}</h3>
         <div class="procedure-foot"><span>${country.flag} ${country.name}</span><span class="status-pill">Fiche en préparation</span></div>
+        </button>
       </article>`).join("")
     : `<p class="empty-state">Aucune démarche trouvée. Essayez un autre mot-clé ou une autre catégorie.</p>`;
+  procedureGrid.querySelectorAll(".procedure-open").forEach((button) => {
+    button.addEventListener("click", () => openProcedureDetail(button));
+  });
 }
 
 function selectCountry(code) {
@@ -129,6 +134,8 @@ document.querySelector("#search-form").addEventListener("submit", (event) => {
   selectedCategory = "";
   renderCategories();
   renderProcedures(document.querySelector("#site-search").value);
+  searchSupabase(document.querySelector("#site-search").value);
+  recordSearch(document.querySelector("#site-search").value);
   document.querySelector("#procedures").scrollIntoView({ behavior: "smooth" });
 });
 
@@ -170,6 +177,224 @@ document.querySelector(".update-inner .button").addEventListener("click", () => 
 renderCountries();
 renderCategories();
 renderProcedures();
+
+const supabaseUrl = (window.AFROGUIDE_SUPABASE_URL || "").replace(/\/$/, "");
+const supabaseAnonKey = window.AFROGUIDE_SUPABASE_ANON_KEY || "";
+let authSession = null;
+let authMode = "login";
+
+function supabaseEnabled() {
+  return /^https?:\/\//.test(supabaseUrl) && supabaseAnonKey.length > 0;
+}
+
+async function supabaseRequest(path, options = {}) {
+  if (!supabaseEnabled()) throw new Error("SUPABASE_NOT_CONFIGURED");
+  const headers = {
+    apikey: supabaseAnonKey,
+    "Content-Type": "application/json",
+    ...(authSession?.access_token ? { Authorization: `Bearer ${authSession.access_token}` } : {}),
+    ...(options.headers || {}),
+  };
+  const response = await fetch(`${supabaseUrl}${path}`, { ...options, headers });
+  if (!response.ok) {
+    const body = await response.json().catch(() => ({}));
+    throw new Error(body.msg || body.message || body.error_description || `Erreur HTTP ${response.status}`);
+  }
+  if (response.status === 204) return null;
+  return response.json();
+}
+
+async function searchSupabase(query) {
+  if (!supabaseEnabled()) return;
+  try {
+    const country = countries.find((item) => item.code === selectedCountry);
+    const results = await supabaseRequest("/rest/v1/rpc/search_procedures", {
+      method: "POST",
+      body: JSON.stringify({
+        search_query: query,
+        country_uuid: null,
+        category_uuid: null,
+        result_limit: 20,
+      }),
+    });
+    if (Array.isArray(results)) {
+      const countryName = country?.name;
+      if (results.length) {
+        procedureGrid.innerHTML = results.map((result) => `
+          <article class="procedure-card">
+            <button class="procedure-open" type="button" data-proabase-id="${result.id}" onclick="openProcedureDetail(this)">
+              <span class="procedure-icon" aria-hidden="true">▤</span>
+              <p class="procedure-category">${result.category_name || "Démarche"}</p>
+              <h3>${escapeHtml(result.title)}</h3>
+              <div class="procedure-foot"><span>${escapeHtml(result.country_name || countryName || "")}</span><span class="status-pill">Guide vérifié</span></div>
+            </button>
+          </article>`).join("");
+        procedureGrid.querySelectorAll(".procedure-open").forEach((button) => {
+          button.addEventListener("click", () => openProcedureDetail(button));
+        });
+      }
+    }
+  } catch (error) {
+    if (error.message !== "SUPABASE_NOT_CONFIGURED") showToast("La recherche distante est momentanément indisponible.");
+  }
+}
+
+function escapeHtml(value) {
+  const element = document.createElement("div");
+  element.textContent = String(value ?? "");
+  return element.innerHTML;
+}
+
+async function recordSearch(query) {
+  if (!authSession || !query.trim()) return;
+  try {
+    await supabaseRequest("/rest/v1/search_history", {
+      method: "POST",
+      headers: { Prefer: "return=minimal" },
+      body: JSON.stringify({ query: query.trim() }),
+    });
+  } catch (_) {
+    // The public search remains available if personal history cannot be saved.
+  }
+}
+
+const accountDialog = document.querySelector("#account-dialog");
+const authForm = document.querySelector("#auth-form");
+const authPanel = document.querySelector("#auth-panel");
+const profilePanel = document.querySelector("#profile-panel");
+
+document.querySelector("#open-account").addEventListener("click", () => accountDialog.showModal());
+accountDialog.querySelector(".dialog-close").addEventListener("click", () => accountDialog.close());
+
+document.querySelector("#show-signup").addEventListener("click", () => {
+  authMode = authMode === "signup" ? "login" : "signup";
+  authForm.querySelector('button[type="submit"]').textContent = authMode === "signup" ? "Créer mon compte" : "Se connecter";
+});
+
+document.querySelector("#password-reset").addEventListener("click", async () => {
+  const email = authForm.elements.email.value.trim();
+  if (!email) return showToast("Saisissez votre adresse e-mail avant la récupération.");
+  try {
+    await supabaseRequest("/auth/v1/recover", { method: "POST", body: JSON.stringify({ email }) });
+    showToast("Si ce compte existe, un e-mail de récupération a été envoyé.");
+  } catch (error) {
+    showToast(error.message === "SUPABASE_NOT_CONFIGURED" ? "Compte distant non configuré." : error.message);
+  }
+});
+
+authForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const email = authForm.elements.email.value.trim();
+  const password = authForm.elements.password.value;
+  if (!supabaseEnabled()) return showToast("Le compte utilisateur sera disponible après configuration de Supabase.");
+  try {
+    const path = authMode === "signup"
+      ? "/auth/v1/signup"
+      : "/auth/v1/token?grant_type=password";
+    authSession = await supabaseRequest(path, { method: "POST", body: JSON.stringify({ email, password }) });
+    if (!authSession.access_token) throw new Error("Le compte a été créé. Confirmez votre e-mail avant de vous connecter.");
+    localStorage.setItem("afroguide-session", JSON.stringify(authSession));
+    await refreshProfile();
+  } catch (error) {
+    showToast(error.message);
+  }
+});
+
+async function refreshProfile() {
+  if (!authSession?.access_token) {
+    authPanel.hidden = false;
+    profilePanel.hidden = true;
+    return;
+  }
+  authPanel.hidden = true;
+  profilePanel.hidden = false;
+  document.querySelector("#profile-name").textContent = authSession.user?.email || "Mon compte";
+  document.querySelector("#profile-meta").textContent = "Profil personnel AFROGUIDE";
+  await loadPersonalData();
+}
+
+async function loadPersonalData() {
+  try {
+    const favorites = await supabaseRequest("/rest/v1/favorites?select=procedure_id,procedures(title,slug)&order=created_at.desc");
+    document.querySelector("#favorite-list").innerHTML = favorites.length
+      ? favorites.map((item) => `<span>${escapeHtml(item.procedures?.title || "Démarche")}</span>`).join("")
+      : "Aucun favori enregistré.";
+    const reminders = await supabaseRequest("/rest/v1/user_reminders?select=title,due_at,completed&order=due_at.asc");
+    document.querySelector("#reminder-list").innerHTML = reminders.length
+      ? reminders.map((item) => `<span>${escapeHtml(item.title)} — ${item.due_at ? new Date(item.due_at).toLocaleDateString("fr-FR") : "Date à confirmer"}</span>`).join("")
+      : "Aucun rappel enregistré.";
+  } catch (_) {
+    showToast("Impossible de charger les données personnelles pour le moment.");
+  }
+}
+
+document.querySelector("#sign-out").addEventListener("click", () => {
+  authSession = null;
+  localStorage.removeItem("afroguide-session");
+  refreshProfile();
+});
+
+const procedureDialog = document.querySelector("#procedure-dialog");
+const procedureDetail = document.querySelector("#procedure-detail");
+procedureDialog.querySelector(".dialog-close").addEventListener("click", () => procedureDialog.close());
+
+function openProcedureDetail(button) {
+  const title = button.dataset.procedureTitle || button.querySelector("h3")?.textContent || "Démarche";
+  const country = countries.find((item) => item.code === selectedCountry);
+  procedureDetail.innerHTML = `
+      <p class="eyebrow">${escapeHtml(country?.name || "")}</p>
+      <h2 id="procedure-title">${escapeHtml(title)}</h2>
+      <p class="verification-banner"><strong>Information à vérifier</strong> — aucune donnée administrative n'a été confirmée pour cette fiche.</p>
+      <section><h3>À propos</h3><p>Cette démarche est en préparation. Le contenu définitif sera publié uniquement avec les informations officielles vérifiées.</p></section>
+      <section><h3>Conditions d'éligibilité</h3><p><strong>Information à vérifier</strong></p></section>
+      <section><h3>Documents nécessaires</h3><p><strong>Information à vérifier</strong></p></section>
+      <section><h3>Étapes</h3><ol><li><strong>Information à vérifier</strong></li></ol></section>
+      <section><h3>Administration compétente</h3><p><strong>Information à vérifier</strong></p></section>
+      <section><h3>Frais administratifs</h3><p><strong>Information à vérifier</strong></p></section>
+      <section><h3>Délai officiel</h3><p><strong>Information à vérifier</strong></p></section>
+      <section><h3>Paiement officiel</h3><p><strong>Information à vérifier</strong></p></section>
+      <section><h3>Sources officielles</h3><p><strong>Information à vérifier</strong></p></section>
+      <section><h3>Dernière vérification</h3><p><strong>Information à vérifier</strong></p></section>
+      <div class="procedure-actions">
+        <button type="button" class="button button-primary" id="print-procedure">Télécharger ou imprimer en PDF</button>
+        <button type="button" class="button button-light" id="favorite-procedure">Ajouter aux favoris</button>
+      </div>`;
+  procedureDialog.showModal();
+  procedureDetail.querySelector("#print-procedure").addEventListener("click", () => window.print());
+  procedureDetail.querySelector("#favorite-procedure").addEventListener("click", async () => {
+    if (!authSession) {
+      procedureDialog.close();
+      accountDialog.showModal();
+      showToast("Connectez-vous pour enregistrer cette démarche.");
+      return;
+    }
+    showToast("La fonction favori sera liée à la fiche publiée dans Supabase.");
+  });
+}
+window.openProcedureDetail = openProcedureDetail;
+
+document.querySelector("#delete-account").addEventListener("click", async () => {
+  if (!window.confirm("Supprimer définitivement votre compte AFROGUIDE ?")) return;
+  try {
+    await supabaseRequest("/auth/v1/user", { method: "DELETE" });
+    authSession = null;
+    localStorage.removeItem("afroguide-session");
+    refreshProfile();
+    showToast("Compte supprimé.");
+  } catch (error) {
+    showToast(error.message);
+  }
+});
+
+const savedSession = localStorage.getItem("afroguide-session");
+if (savedSession) {
+  try {
+    authSession = JSON.parse(savedSession);
+  } catch (_) {
+    localStorage.removeItem("afroguide-session");
+  }
+}
+refreshProfile();
 
 if ("serviceWorker" in navigator && location.protocol !== "file:") {
   window.addEventListener("load", () => {

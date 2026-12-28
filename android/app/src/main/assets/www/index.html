@@ -9,6 +9,7 @@
     <link rel="icon" href="data:,">
     <link rel="manifest" href="./manifest.webmanifest">
     <link rel="stylesheet" href="./styles.css">
+    <script src="./supabase-config.js"></script>
   </head>
   <body>
     <a class="skip-link" href="#main">Aller au contenu</a>
@@ -34,6 +35,7 @@
         <button class="theme-toggle icon-button" type="button" aria-label="Activer le mode sombre" title="Changer de thème">
           <span aria-hidden="true">◐</span>
         </button>
+        <button class="account-button" id="open-account" type="button" aria-haspopup="dialog">Mon compte</button>
       </div>
     </header>
 
@@ -160,6 +162,42 @@
       </div>
       <div class="page-width footer-bottom"><span>© <span id="current-year"></span> AFROGUIDE. Tous droits réservés.</span><span>Un guide indépendant — les autorités compétentes restent les sources de référence.</span></div>
     </footer>
+    <dialog class="account-dialog" id="account-dialog" aria-labelledby="account-title">
+      <button class="dialog-close" type="button" aria-label="Fermer">×</button>
+      <div class="auth-panel" id="auth-panel">
+        <p class="eyebrow">Compte personnel</p>
+        <h2 id="account-title">Bienvenue sur AFROGUIDE</h2>
+        <p class="dialog-intro">La consultation des guides reste gratuite et sans inscription.</p>
+        <form id="auth-form">
+          <label>Adresse e-mail<input name="email" type="email" autocomplete="email" required></label>
+          <label>Mot de passe<input name="password" type="password" autocomplete="current-password" minlength="8" required></label>
+          <button class="button button-primary" type="submit">Se connecter</button>
+          <button class="text-action" id="show-signup" type="button">Créer un compte</button>
+          <button class="text-action" id="password-reset" type="button">Mot de passe oublié</button>
+        </form>
+      </div>
+      <div class="profile-panel" id="profile-panel" hidden>
+        <p class="eyebrow">Mon espace</p>
+        <h2 id="profile-name">Mon compte</h2>
+        <div class="profile-actions">
+          <button type="button" id="sign-out">Se déconnecter</button>
+          <button type="button" id="delete-account" class="danger-action">Supprimer mon compte</button>
+        </div>
+        <p class="profile-meta" id="profile-meta"></p>
+        <div class="personal-section">
+          <h3>Mes favoris</h3>
+          <div id="favorite-list" class="personal-list">Aucun favori enregistré.</div>
+        </div>
+        <div class="personal-section">
+          <h3>Mes rappels</h3>
+          <div id="reminder-list" class="personal-list">Aucun rappel enregistré.</div>
+        </div>
+      </div>
+    </dialog>
+    <dialog class="procedure-dialog" id="procedure-dialog" aria-labelledby="procedure-title">
+      <button class="dialog-close" type="button" aria-label="Fermer">×</button>
+      <div id="procedure-detail"></div>
+    </dialog>
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
     <script src="./app.js" defer></script>
   </body>

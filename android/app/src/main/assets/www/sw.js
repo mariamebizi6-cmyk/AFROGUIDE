@@ -1,10 +1,14 @@
-const CACHE_NAME = "afroguide-shell-v2";
+const CACHE_NAME = "afroguide-shell-v7";
 const APP_SHELL = [
   "./",
   "./index.html",
   "./styles.css",
   "./app.js",
   "./manifest.webmanifest",
+  "./supabase-config.js",
+  "./admin/index.html",
+  "./admin/admin.css",
+  "./admin/admin.js",
 ];
 
 self.addEventListener("install", (event) => {

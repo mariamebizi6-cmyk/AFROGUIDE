@@ -64,6 +64,7 @@ h2 { color: var(--green); font-size: clamp(26px, 3vw, 36px); letter-spacing: -.0
 .primary-nav a { font-size: 12px; font-weight: 600; color: var(--ink); transition: color .18s ease; }
 .primary-nav a:hover { color: #a56c0a; }
 .icon-button { display: grid; place-items: center; flex: 0 0 38px; width: 38px; height: 38px; border: 1px solid var(--line); border-radius: 50%; color: var(--ink); background: var(--surface); cursor: pointer; }
+.account-button { min-height: 38px; padding: 0 12px; border: 1px solid var(--line); border-radius: 20px; color: var(--ink); background: var(--surface); font-size: 10px; font-weight: 700; cursor: pointer; }
 .menu-toggle { display: none; }
 .hero { position: relative; overflow: hidden; color: var(--white); background: var(--green); }
 .hero-inner { min-height: 485px; display: grid; grid-template-columns: 1.05fr .95fr; align-items: center; gap: 40px; padding-top: 55px; padding-bottom: 52px; }
@@ -148,6 +149,9 @@ h2 { color: var(--green); font-size: clamp(26px, 3vw, 36px); letter-spacing: -.0
 .procedure-card .procedure-category { margin: 0 0 5px; color: #9a6b1b; font-size: 8px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
 .procedure-card h3 { margin: 0 0 13px; color: var(--ink); font-size: 13px; line-height: 1.4; }
 .procedure-card .procedure-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: auto; padding-top: 12px; border-top: 1px solid var(--line); color: var(--muted); font-size: 8px; }
+.procedure-card .procedure-open { width: 100%; min-height: 100%; padding: 0; border: 0; color: inherit; background: transparent; text-align: left; cursor: pointer; }
+.procedure-open h3 { padding-right: 8px; }
+.procedure-open:focus-visible { outline: 3px solid var(--gold); outline-offset: 6px; }
 .empty-state { grid-column: 1 / -1; margin: 0; padding: 24px; border: 1px dashed var(--line); border-radius: 9px; color: var(--muted); background: var(--surface); font-size: 12px; }
 .status-pill { padding: 4px 7px; border-radius: 20px; background: #fff3d4; color: #75530e; font-size: 8px; font-weight: 700; white-space: nowrap; }
 .dark .status-pill { background: #41371f; color: #efd38a; }
@@ -211,6 +215,31 @@ h2 { color: var(--green); font-size: clamp(26px, 3vw, 36px); letter-spacing: -.0
 .footer-bottom { display: flex; justify-content: space-between; gap: 20px; padding-top: 14px; padding-bottom: 16px; border-top: 1px solid rgb(255 255 255 / 15%); color: #a8b8b0; font-size: 8px; }
 .toast { position: fixed; z-index: 30; right: 20px; bottom: 20px; max-width: min(400px, calc(100% - 40px)); padding: 12px 16px; border-radius: 8px; transform: translateY(15px); opacity: 0; pointer-events: none; background: var(--green); color: white; box-shadow: var(--shadow); font-size: 11px; transition: opacity .2s, transform .2s; }
 .toast.visible { transform: translateY(0); opacity: 1; }
+dialog { width: min(520px, calc(100% - 32px)); max-height: calc(100vh - 32px); padding: 28px; border: 1px solid var(--line); border-radius: 14px; color: var(--ink); background: var(--surface); box-shadow: 0 24px 80px rgb(0 0 0 / 30%); }
+dialog::backdrop { background: rgb(10 30 24 / 72%); backdrop-filter: blur(3px); }
+.procedure-dialog { width: min(760px, calc(100% - 32px)); }
+.dialog-close { position: absolute; top: 12px; right: 14px; display: grid; place-items: center; width: 34px; height: 34px; border: 1px solid var(--line); border-radius: 50%; color: var(--ink); background: var(--surface); font-size: 20px; cursor: pointer; }
+.account-dialog h2, .procedure-dialog h2 { margin: 0 30px 10px 0; }
+.dialog-intro { color: var(--muted); font-size: 11px; }
+.auth-panel form { display: grid; gap: 12px; }
+.auth-panel label { display: grid; gap: 6px; color: var(--muted); font-size: 10px; font-weight: 700; }
+.auth-panel input { height: 43px; padding: 0 12px; border: 1px solid var(--line); border-radius: 7px; color: var(--ink); background: var(--canvas); }
+.auth-panel .button { width: 100%; border: 0; }
+.text-action { border: 0; color: var(--green); background: transparent; font-size: 10px; font-weight: 700; cursor: pointer; }
+.dark .text-action { color: var(--ink); }
+.profile-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+.profile-actions button { min-height: 38px; padding: 0 12px; border: 1px solid var(--line); border-radius: 7px; color: var(--ink); background: var(--canvas); font-size: 10px; cursor: pointer; }
+.profile-actions .danger-action { color: #9e352e; }
+.profile-meta { color: var(--muted); font-size: 10px; }
+.personal-section { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); }
+.personal-section h3 { margin: 0 0 8px; font-size: 13px; }
+.personal-list { display: grid; gap: 7px; color: var(--muted); font-size: 10px; }
+.verification-banner { padding: 12px; border: 1px solid #ead8aa; border-radius: 8px; color: #61532e; background: #fffaf0; font-size: 11px; }
+.procedure-dialog section { margin-top: 17px; padding-top: 14px; border-top: 1px solid var(--line); }
+.procedure-dialog section h3 { margin: 0 0 6px; font-size: 12px; }
+.procedure-dialog section p, .procedure-dialog section ol { margin: 0; color: var(--muted); font-size: 11px; }
+.procedure-actions { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 22px; }
+.procedure-actions .button { border: 0; cursor: pointer; }
 
 @media (max-width: 1080px) {
   .header-inner { gap: 17px; }

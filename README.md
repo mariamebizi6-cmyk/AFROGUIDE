@@ -41,3 +41,14 @@ Après ajout du fichier maître, produire les déclinaisons demandées (transpar
 npm run check
 npm run android:sync
 ```
+
+## Configuration Supabase
+
+1. Créer un projet Supabase PostgreSQL.
+2. Appliquer les migrations dans l'ordre avec `npx supabase db push`.
+3. Remplacer les valeurs publiques dans `supabase-config.js` ou fournir les variables pendant le déploiement. Seules l'URL et l'clé `anon` sont autorisées côté navigateur.
+4. Ne jamais placer `service_role`, ni aucune clé privée, dans `supabase-config.js`, Android ou GitHub.
+5. Définir les URL de redirection d'authentification et activer la confirmation e-mail dans Supabase Dashboard.
+6. Ajouter un premier compte, confirmer son e-mail, puis attribuer le rôle MASTER depuis SQL Editor selon `BACKUP_RESTORE.md`.
+
+Les informations publiques restent accessibles sans compte. Les favoris, historique, rappels et notifications nécessitent une session. Les migrations comprennent RLS, rôles, permissions, procédures, actualités, recherche, signalements, publicités, logs et fonctions RPC protégées.
