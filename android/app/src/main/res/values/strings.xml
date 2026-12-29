@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">AFROGUIDE</string>
+    <string name="title_activity_main">AFROGUIDE</string>
+    <string name="package_name">com.afroguide.app</string>
+    <string name="custom_url_scheme">com.afroguide.app</string>
+</resources>

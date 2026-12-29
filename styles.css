@@ -65,6 +65,9 @@ h2 { color: var(--green); font-size: clamp(26px, 3vw, 36px); letter-spacing: -.0
 .primary-nav a:hover { color: #a56c0a; }
 .icon-button { display: grid; place-items: center; flex: 0 0 38px; width: 38px; height: 38px; border: 1px solid var(--line); border-radius: 50%; color: var(--ink); background: var(--surface); cursor: pointer; }
 .account-button { min-height: 38px; padding: 0 12px; border: 1px solid var(--line); border-radius: 20px; color: var(--ink); background: var(--surface); font-size: 10px; font-weight: 700; cursor: pointer; }
+.install-button { min-height: 38px; padding: 0 12px; border: 0; border-radius: 20px; color: #33240a; background: var(--gold); font-size: 10px; font-weight: 700; cursor: pointer; }
+.offline-notice { position: sticky; z-index: 9; top: 78px; padding: 8px 18px; color: #614714; background: #fff3d4; text-align: center; font-size: 10px; }
+.dark .offline-notice { color: #f0d58f; background: #3c321b; }
 .menu-toggle { display: none; }
 .hero { position: relative; overflow: hidden; color: var(--white); background: var(--green); }
 .hero-inner { min-height: 485px; display: grid; grid-template-columns: 1.05fr .95fr; align-items: center; gap: 40px; padding-top: 55px; padding-bottom: 52px; }
@@ -230,10 +233,16 @@ dialog::backdrop { background: rgb(10 30 24 / 72%); backdrop-filter: blur(3px); 
 .profile-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
 .profile-actions button { min-height: 38px; padding: 0 12px; border: 1px solid var(--line); border-radius: 7px; color: var(--ink); background: var(--canvas); font-size: 10px; cursor: pointer; }
 .profile-actions .danger-action { color: #9e352e; }
+.profile-panel #enable-notifications { min-height: 38px; padding: 0 12px; border: 1px solid var(--line); border-radius: 7px; color: var(--ink); background: var(--canvas); font-size: 10px; font-weight: 700; cursor: pointer; }
 .profile-meta { color: var(--muted); font-size: 10px; }
 .personal-section { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); }
 .personal-section h3 { margin: 0 0 8px; font-size: 13px; }
 .personal-list { display: grid; gap: 7px; color: var(--muted); font-size: 10px; }
+.personal-form { display: grid; gap: 8px; margin-top: 12px; }
+.personal-form label { display: grid; gap: 5px; color: var(--muted); font-size: 9px; font-weight: 700; }
+.personal-form input, .personal-form textarea { min-height: 37px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; color: var(--ink); background: var(--canvas); font-size: 10px; }
+.personal-form textarea { min-height: 62px; resize: vertical; }
+.personal-form button { min-height: 36px; border: 0; border-radius: 6px; color: white; background: var(--green); font-size: 9px; font-weight: 700; cursor: pointer; }
 .verification-banner { padding: 12px; border: 1px solid #ead8aa; border-radius: 8px; color: #61532e; background: #fffaf0; font-size: 11px; }
 .procedure-dialog section { margin-top: 17px; padding-top: 14px; border-top: 1px solid var(--line); }
 .procedure-dialog section h3 { margin: 0 0 6px; font-size: 12px; }
@@ -252,6 +261,7 @@ dialog::backdrop { background: rgb(10 30 24 / 72%); backdrop-filter: blur(3px); 
   .site-header { height: 68px; }
   .menu-toggle { display: grid; margin-left: auto; order: 2; }
   .theme-toggle { order: 3; }
+  .account-button, .install-button { order: 4; }
   .primary-nav { position: absolute; top: 67px; right: 0; left: 0; display: none; align-items: stretch; gap: 0; padding: 8px 24px 16px; border-bottom: 1px solid var(--line); background: var(--surface); box-shadow: var(--shadow); }
   .primary-nav.open { display: flex; flex-direction: column; }
   .primary-nav a { padding: 11px 4px; border-bottom: 1px solid var(--line); font-size: 13px; }

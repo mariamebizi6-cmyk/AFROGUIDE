@@ -4,7 +4,27 @@
   "private": true,
   "description": "AFROGUIDE — L'Afrique simplifie vos démarches.",
   "scripts": {
-    "android:sync": "node scripts/sync-android.mjs",
-    "check": "node --check app.js && node --check sw.js && node --check scripts/sync-android.mjs"
+    "build": "node scripts/build.mjs",
+    "check": "node --check app.js && node --check native-plugins.js && node --check sw.js && node --check scripts/sync-android.mjs && node --check scripts/build.mjs && node --check admin/admin.js",
+    "test": "node --test",
+    "android:sync": "npm run build && node scripts/sync-android.mjs",
+    "android:open": "cap open android"
+  },
+  "dependencies": {
+    "@capacitor/android": "9.2.1",
+    "@capacitor/app": "9.0.3",
+    "@capacitor/browser": "9.0.3",
+    "@capacitor/core": "9.2.1",
+    "@capacitor/network": "9.0.3",
+    "@capacitor/push-notifications": "9.0.3",
+    "@capacitor/splash-screen": "9.0.3",
+    "@capacitor/status-bar": "9.0.4"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "9.2.1",
+    "esbuild": "0.28.2"
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true
   }
 }

@@ -5,11 +5,18 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#123b32">
     <meta name="description" content="AFROGUIDE vous aide à comprendre et préparer vos démarches administratives en Afrique de l'Ouest.">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="AFROGUIDE — L'Afrique simplifie vos démarches.">
+    <meta property="og:description" content="Comprenez et préparez vos démarches administratives en Afrique de l'Ouest.">
+    <meta property="og:url" content="__AFROGUIDE_SITE_URL__/">
+    <link rel="canonical" href="__AFROGUIDE_SITE_URL__/">
+    <meta name="twitter:card" content="summary">
     <title>AFROGUIDE — L'Afrique simplifie vos démarches.</title>
     <link rel="icon" href="data:,">
     <link rel="manifest" href="./manifest.webmanifest">
     <link rel="stylesheet" href="./styles.css">
     <script src="./supabase-config.js"></script>
+    <script src="./native-plugins.js" defer></script>
   </head>
   <body>
     <a class="skip-link" href="#main">Aller au contenu</a>
@@ -36,8 +43,12 @@
           <span aria-hidden="true">◐</span>
         </button>
         <button class="account-button" id="open-account" type="button" aria-haspopup="dialog">Mon compte</button>
+        <button class="install-button" id="pwa-install" type="button" hidden>Installer l’app</button>
       </div>
     </header>
+    <div class="offline-notice" id="offline-notice" role="status" aria-live="polite" hidden>
+      Vous êtes hors connexion. Seules les pages et ressources déjà chargées peuvent être disponibles.
+    </div>
 
     <main id="main">
       <section class="hero" id="home">
@@ -158,7 +169,7 @@
         <div class="footer-brand"><a class="brand brand-footer" href="#home"><span class="brand-name">AFROGUIDE<span class="brand-dot">.</span></span><span class="brand-tagline">L'Afrique simplifie vos démarches.</span></a><p>Comprendre. Préparer. Avancer.</p></div>
         <div class="footer-column"><b>Explorer</b><a href="#countries">Nos pays</a><a href="#procedures">Démarches</a><a href="#categories">Catégories</a></div>
         <div class="footer-column"><b>AFROGUIDE</b><a href="#about">À propos</a><a href="#news">Actualités</a><a href="#assistant">Assistant</a></div>
-        <div class="footer-column"><b>Contact & confiance</b><span>Coordonnées à venir</span><a href="#faq">Questions fréquentes</a><span>Sources officielles citées sur les fiches</span></div>
+        <div class="footer-column"><b>Contact & confiance</b><a href="./support.html">Assistance</a><a href="./privacy.html">Confidentialité</a><a href="#faq">Questions fréquentes</a><span>Sources officielles citées sur les fiches</span></div>
       </div>
       <div class="page-width footer-bottom"><span>© <span id="current-year"></span> AFROGUIDE. Tous droits réservés.</span><span>Un guide indépendant — les autorités compétentes restent les sources de référence.</span></div>
     </footer>
@@ -191,6 +202,26 @@
         <div class="personal-section">
           <h3>Mes rappels</h3>
           <div id="reminder-list" class="personal-list">Aucun rappel enregistré.</div>
+          <form id="reminder-form" class="personal-form">
+            <label>Rappel<input name="title" maxlength="160" placeholder="Nom du rappel" required></label>
+            <label>Échéance<input name="due_at" type="date"></label>
+            <button type="submit">Enregistrer le rappel</button>
+          </form>
+        </div>
+        <div class="personal-section">
+          <h3>Mes dossiers</h3>
+          <div id="dossier-list" class="personal-list">Aucun dossier personnel.</div>
+          <form id="dossier-form" class="personal-form">
+            <label>Nom du dossier<input name="title" maxlength="120" placeholder="Ex. Formalités familiales" required></label>
+            <label>Note<textarea name="notes" maxlength="1000" placeholder="Note personnelle (facultative)"></textarea></label>
+            <button type="submit">Créer un dossier</button>
+          </form>
+        </div>
+        <div class="personal-section">
+          <h3>Notifications</h3>
+          <div id="notification-list" class="personal-list">Aucune notification.</div>
+          <p>Les alertes push sont proposées si votre appareil et la configuration serveur le permettent.</p>
+          <button type="button" id="enable-notifications">Activer les notifications</button>
         </div>
       </div>
     </dialog>

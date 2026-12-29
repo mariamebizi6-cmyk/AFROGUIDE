@@ -1,0 +1,85 @@
+name: Android builds
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "android/**"
+      - "app.js"
+      - "index.html"
+      - "styles.css"
+      - "native-plugins.js"
+      - "scripts/build.mjs"
+      - "capacitor.config.json"
+      - "package.json"
+      - "package-lock.json"
+      - ".github/workflows/android.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    env:
+      ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+      ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+      ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+      ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+      ANDROID_GOOGLE_SERVICES_JSON_BASE64: ${{ secrets.ANDROID_GOOGLE_SERVICES_JSON_BASE64 }}
+      AFROGUIDE_RELEASE_BRANDING_READY: ${{ vars.AFROGUIDE_RELEASE_BRANDING_READY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: android-actions/setup-android@v3
+      - run: npm ci
+      - run: npm run check && npm test
+      - name: Configure Firebase for Android push (optional)
+        if: ${{ env.ANDROID_GOOGLE_SERVICES_JSON_BASE64 != '' }}
+        run: printf '%s' "$ANDROID_GOOGLE_SERVICES_JSON_BASE64" | base64 --decode > android/app/google-services.json
+      - name: Build the bundled web frontend
+        run: npm run build
+        env:
+          AFROGUIDE_SUPABASE_URL: ${{ vars.AFROGUIDE_SUPABASE_URL }}
+          AFROGUIDE_SUPABASE_ANON_KEY: ${{ vars.AFROGUIDE_SUPABASE_ANON_KEY }}
+          AFROGUIDE_PUBLIC_URL: ${{ vars.AFROGUIDE_PUBLIC_URL }}
+          AFROGUIDE_CUSTOM_DOMAIN: ${{ vars.AFROGUIDE_CUSTOM_DOMAIN }}
+      - run: npx cap sync android
+      - name: Build debug APK for device testing
+        run: ./gradlew --no-daemon assembleDebug
+        working-directory: android
+      - uses: actions/upload-artifact@v4
+        with:
+          name: afroguide-android-debug
+          path: android/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+      - name: Decode private Play signing keystore
+        if: ${{ env.ANDROID_KEYSTORE_BASE64 != '' }}
+        run: printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/afroguide-upload.jks"
+      - name: Build signed Android App Bundle
+        if: ${{ env.ANDROID_KEYSTORE_BASE64 != '' && env.ANDROID_KEYSTORE_PASSWORD != '' && env.ANDROID_KEY_ALIAS != '' && env.ANDROID_KEY_PASSWORD != '' }}
+        run: |
+          test "$AFROGUIDE_RELEASE_BRANDING_READY" = "true" || { echo "Set AFROGUIDE_RELEASE_BRANDING_READY=true only after replacing scaffold icons with the owner's approved logo."; exit 1; }
+          test -s ../assets/branding/afroguide-logo-master.svg || { echo "Owner logo source is missing."; exit 1; }
+          ./gradlew --no-daemon bundleRelease
+        working-directory: android
+        shell: bash
+        env:
+          ANDROID_KEYSTORE_PATH: ${{ runner.temp }}/afroguide-upload.jks
+          ANDROID_KEYSTORE_PASSWORD: ${{ env.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ env.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ env.ANDROID_KEY_PASSWORD }}
+      - uses: actions/upload-artifact@v4
+        if: ${{ env.ANDROID_KEYSTORE_BASE64 != '' && env.ANDROID_KEYSTORE_PASSWORD != '' && env.ANDROID_KEY_ALIAS != '' && env.ANDROID_KEY_PASSWORD != '' }}
+        with:
+          name: afroguide-play-release-aab
+          path: android/app/build/outputs/bundle/release/*.aab
+          if-no-files-found: error
